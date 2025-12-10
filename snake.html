@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Strawberry Snake Game</title>
+  <style>
+    body {
+      background: #fdf6fb; /* soft pastel background */
+      font-family: "Poppins", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+      color: #7a6488;
+    }
+
+    h1 {
+      color: #b97bc8;
+      font-size: 2.6em;
+      margin-bottom: 5px;
+    }
+
+    #score {
+      font-size: 1.3em;
+      color: #8f759a;
+      margin: 10px 0 15px 0;
+      display: none;
+    }
+
+    canvas {
+      background: #e9f9f2; /* mint pastel */
+      border: 5px solid #c6e8da;
+      border-radius: 14px;
+      display: none;
+    }
+
+    #playBtn {
+      background: #ffb7ce; /* pastel strawberry pink */
+      color: white;
+      border: none;
+      padding: 12px 26px;
+      font-size: 1.2em;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.25s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    #playBtn:hover {
+      background: #ff95b8;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Strawberry Snake</h1>
+  <button id="playBtn">Play</button>
+  <div id="score">Strawberries eaten: 0</div>
+  <canvas id="game" width="400" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const playBtn = document.getElementById("playBtn");
+
+    const grid = 20;
+    let dx = grid;
+    let dy = 0;
+    let snake = [{ x: 200, y: 200 }];
+    let score = 0;
+
+    const strawberry = new Image();
+    strawberry.src = "https://cdn-icons-png.flaticon.com/512/415/415682.png"; // strawberry icon
+
+    function randomPos() {
+      return Math.floor(Math.random() * (canvas.width / grid)) * grid;
+    }
+
+    let berry = { x: randomPos(), y: randomPos() };
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowUp" && dy === 0) { dx = 0; dy = -grid; }
+      if (e.key === "ArrowDown" && dy === 0) { dx = 0; dy = grid; }
+      if (e.key === "ArrowLeft" && dx === 0) { dx = -grid; dy = 0; }
+      if (e.key === "ArrowRight" && dx === 0) { dx = grid; dy = 0; }
+    });
+
+    function drawSnake() {
+      ctx.fillStyle = "#d8b7ec"; /* cute pastel purple */
+      snake.forEach(p => ctx.fillRect(p.x, p.y, grid, grid));
+    }
+
+    function drawBerry() {
+      ctx.drawImage(strawberry, berry.x, berry.y, grid, grid);
+    }
+
+    function moveSnake() {
+      const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+      snake.unshift(head);
+
+      if (head.x === berry.x && head.y === berry.y) {
+        score++;
+        document.getElementById("score").textContent = "Strawberries eaten: " + score;
+        berry = { x: randomPos(), y: randomPos() };
+      } else {
+        snake.pop();
+      }
+    }
+
+    function collision() {
+      const head = snake[0];
+      if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height) return true;
+      for (let i = 1; i < snake.length; i++)
+        if (snake[i].x === head.x && snake[i].y === head.y) return true;
+      return false;
+    }
+
+    function gameLoop() {
+      setTimeout(() => {
+        ctx.fillStyle = "#e9f9f2";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        moveSnake();
+        drawSnake();
+        drawBerry();
+
+        if (collision()) {
+          alert("Game Over! Strawberries eaten: " + score);
+          window.location.reload();
+          return;
+        }
+
+        gameLoop();
+      }, 180); // slower speed
+    }
+
+    playBtn.addEventListener("click", () => {
+      playBtn.style.display = "none";
+      canvas.style.display = "block";
+      document.getElementById("score").style.display = "block";
+      gameLoop();
+    });
+  </script>
+</body>
+</html>
